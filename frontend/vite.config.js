@@ -1,7 +1,16 @@
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
-// /api is forwarded to the Spring API gateway, so the Java code needs no CORS changes
-export default defineConfig({
-  plugins: [react()],
-  server: { port: 5173, proxy: { '/api': 'http://luxe-retail-alb-341574642.ap-southeast-2.elb.amazonaws.com' } },
+
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), '')
+
+  return {
+    plugins: [react()],
+    server: {
+      port: 5173,
+      proxy: {
+        '/api': `http://${env.BACKEND_HOST}`
+      }
+    }
+  }
 })
